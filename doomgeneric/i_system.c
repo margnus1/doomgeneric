@@ -24,10 +24,11 @@
 #include <stdarg.h>
 
 #ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#  define WIN32_LEAN_AND_MEAN
+#  include <windows.h>
+#elif defined(__IAR_SYSTEMS_ICC__)
 #else
-#include <unistd.h>
+#  include <unistd.h>
 #endif
 
 #ifdef ORIGCODE

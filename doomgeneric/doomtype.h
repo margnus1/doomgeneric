@@ -25,7 +25,7 @@
 // Outside Windows, we use strings.h for str[n]casecmp.
 
 
-#ifdef _WIN32
+#if defined(_WIN32) ||defined(__IAR_SYSTEMS_ICC__)
 
 #define strcasecmp _stricmp
 #define strncasecmp _strnicmp

@@ -31,6 +31,7 @@
 #ifdef _MSC_VER
 #include <direct.h>
 #endif
+#elif defined(__IAR_SYSTEMS_ICC__)
 #else
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -79,7 +80,7 @@ boolean M_FileExists(char *filename)
         // If we can't open because the file is a directory, the 
         // "file" exists at least!
 
-        return errno == EISDIR;
+        return false; // errno == EISDIR;
     }
 }
 
