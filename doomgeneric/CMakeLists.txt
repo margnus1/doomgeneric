@@ -1,11 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 project(DoomGeneric LANGUAGES C)
 
-add_library(doom_flags INTERFACE)
-target_compile_definitions(doom_flags
-  INTERFACE NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE
-  # USEASM
-)
+set(DOOMPORT xlib CACHE STRING "Select which backend to use")
+set_property(CACHE DOOMPORT PROPERTY STRINGS xlib sdl)
 
 add_executable(doomgeneric
   dummy.c am_map.c doomdef.c doomstat.c dstrings.c d_event.c d_items.c d_iwad.c
@@ -18,8 +15,24 @@ add_executable(doomgeneric
   p_telept.c p_tick.c p_user.c r_bsp.c r_data.c r_draw.c r_main.c r_plane.c
   r_segs.c r_sky.c r_things.c sha1.c sounds.c statdump.c st_lib.c st_stuff.c
   s_sound.c tables.c v_video.c wi_stuff.c w_checksum.c w_file.c w_main.c
-  w_wad.c z_zone.c w_file_stdc.c i_input.c i_video.c doomgeneric.c
-  doomgeneric_xlib.c)
+  w_wad.c z_zone.c w_file_stdc.c i_input.c i_video.c doomgeneric.c)
 
-target_link_libraries(doomgeneric
-  X11 doom_flags)
+if (DOOMPORT STREQUAL xlib)
+  target_link_libraries(doomgeneric X11)
+  target_sources(doomgeneric PRIVATE doomgeneric_xlib.c)
+  # These seem to not be needed?
+  target_compile_definitions(doomgeneric PRIVATE
+    NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE
+    # USEASM
+  )
+elseif(DOOMPORT STREQUAL sdl)
+  find_package(SDL2 REQUIRED)
+  find_package(SDL2_MIXER REQUIRED)
+  target_link_libraries(doomgeneric ${SDL2_LIBRARIES} SDL2_mixer)
+  target_sources(doomgeneric PRIVATE
+    doomgeneric_sdl.c mus2mid.c i_sdlmusic.c i_sdlsound.c
+  )
+  target_compile_definitions(doomgeneric PRIVATE FEATURE_SOUND)
+else()
+  message(FATAL_ERROR "Unknown port selection ${DOOMPORT}")
+endif()
