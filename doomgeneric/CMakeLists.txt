@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.28)
 project(DoomGeneric LANGUAGES C)
 
 set(DOOMPORT xlib CACHE STRING "Select which backend to use")
-set_property(CACHE DOOMPORT PROPERTY STRINGS xlib sdl)
+set_property(CACHE DOOMPORT PROPERTY STRINGS xlib sdl win)
 
 add_executable(doomgeneric
   dummy.c am_map.c doomdef.c doomstat.c dstrings.c d_event.c d_items.c d_iwad.c
@@ -33,6 +33,8 @@ elseif(DOOMPORT STREQUAL sdl)
     doomgeneric_sdl.c mus2mid.c i_sdlmusic.c i_sdlsound.c
   )
   target_compile_definitions(doomgeneric PRIVATE FEATURE_SOUND)
+elseif(DOOMPORT STREQUAL win)
+  target_sources(doomgeneric PRIVATE doomgeneric_win.c)
 else()
   message(FATAL_ERROR "Unknown port selection ${DOOMPORT}")
 endif()
