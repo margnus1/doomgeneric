@@ -24,8 +24,8 @@
 #include <string.h>
 #include <assert.h>
 #include <ctype.h>
-#include <SDL.h>
-#include <SDL_mixer.h>
+//#include <SDL.h>
+//#include <SDL_mixer.h>
 
 #ifdef HAVE_LIBSAMPLERATE
 #include <samplerate.h>
@@ -47,7 +47,7 @@
 #define NUM_CHANNELS 16
 
 typedef struct allocated_sound_s allocated_sound_t;
-
+typedef unsigned int Mix_Chunk;
 struct allocated_sound_s
 {
     sfxinfo_t *sfxinfo;
@@ -63,7 +63,7 @@ static boolean sound_initialized = false;
 static sfxinfo_t *channels_playing[NUM_CHANNELS];
 
 static int mixer_freq;
-static Uint16 mixer_format;
+static uint16_t mixer_format;
 static int mixer_channels;
 static boolean use_sfx_prefix;
 static boolean (*ExpandSoundData)(sfxinfo_t *sfxinfo,
@@ -93,48 +93,48 @@ float libsamplerate_scale = 0.65f;
 
 static void AllocatedSoundLink(allocated_sound_t *snd)
 {
-    snd->prev = NULL;
-
-    snd->next = allocated_sounds_head;
-    allocated_sounds_head = snd;
-
-    if (allocated_sounds_tail == NULL)
-    {
-        allocated_sounds_tail = snd;
-    }
-    else
-    {
-        snd->next->prev = snd;
-    }
+//    snd->prev = NULL;
+//
+//    snd->next = allocated_sounds_head;
+//    allocated_sounds_head = snd;
+//
+//    if (allocated_sounds_tail == NULL)
+//    {
+//        allocated_sounds_tail = snd;
+//    }
+//    else
+//    {
+//        snd->next->prev = snd;
+//    }
 }
 
 // Unlink a sound from the linked list.
 
 static void AllocatedSoundUnlink(allocated_sound_t *snd)
 {
-    if (snd->prev == NULL)
-    {
-        allocated_sounds_head = snd->next;
-    }
-    else
-    {
-        snd->prev->next = snd->next;
-    }
-
-    if (snd->next == NULL)
-    {
-        allocated_sounds_tail = snd->prev;
-    }
-    else
-    {
-        snd->next->prev = snd->prev;
-    }
+//    if (snd->prev == NULL)
+//    {
+//        allocated_sounds_head = snd->next;
+//    }
+//    else
+//    {
+//        snd->prev->next = snd->next;
+//    }
+//
+//    if (snd->next == NULL)
+//    {
+//        allocated_sounds_tail = snd->prev;
+//    }
+//    else
+//    {
+//        snd->next->prev = snd->prev;
+//    }
 }
 
 static void FreeAllocatedSound(allocated_sound_t *snd)
 {
     // Unlink from linked list.
-
+/*
     AllocatedSoundUnlink(snd);
 
     // Unlink from higher-level code.
@@ -146,6 +146,7 @@ static void FreeAllocatedSound(allocated_sound_t *snd)
     allocated_sounds_size -= snd->chunk.alen;
 
     free(snd);
+    */
 }
 
 // Search from the tail backwards along the allocated sounds list, find
@@ -227,11 +228,11 @@ static Mix_Chunk *AllocateSound(sfxinfo_t *sfxinfo, size_t len)
     } while (snd == NULL);
 
     // Skip past the chunk structure for the audio buffer
-
-    snd->chunk.abuf = (byte *) (snd + 1);
-    snd->chunk.alen = len;
-    snd->chunk.allocated = 1;
-    snd->chunk.volume = MIX_MAX_VOLUME;
+//
+//    snd->chunk.abuf = (byte *) (snd + 1);
+//    snd->chunk.alen = len;
+//    snd->chunk.allocated = 1;
+//    snd->chunk.volume = MIX_MAX_VOLUME;
 
     snd->sfxinfo = sfxinfo;
     snd->use_count = 0;
@@ -533,6 +534,7 @@ static boolean ExpandSoundData_SDL(sfxinfo_t *sfxinfo,
                                    int samplerate,
                                    int length)
 {
+  /*
     SDL_AudioCVT convertor;
     Mix_Chunk *chunk;
     uint32_t expanded_length;
@@ -613,8 +615,8 @@ static boolean ExpandSoundData_SDL(sfxinfo_t *sfxinfo,
                                       + (1 - alpha) * expanded[i-2]);
             }
         }
-#endif /* #ifdef LOW_PASS_FILTER */
-
+#endif 
+*/
     return true;
 }
 
@@ -933,7 +935,7 @@ static void I_SDL_ShutdownSound(void)
     }
 
     Mix_CloseAudio();
-    SDL_QuitSubSystem(SDL_INIT_AUDIO);
+//    SDL_QuitSubSystem(SDL_INIT_AUDIO);
 
     sound_initialized = false;
 }
@@ -967,7 +969,7 @@ static int GetSliceSize(void)
 
 static boolean I_SDL_InitSound(boolean _use_sfx_prefix)
 {
-    int i;
+/*    int i;
 
     use_sfx_prefix = _use_sfx_prefix;
 
@@ -1045,7 +1047,7 @@ static boolean I_SDL_InitSound(boolean _use_sfx_prefix)
     SDL_PauseAudio(0);
 
     sound_initialized = true;
-
+*/
     return true;
 }
 

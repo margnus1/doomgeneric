@@ -21,8 +21,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include <SDL.h>
-#include <SDL_mixer.h>
+//#include <SDL.h>
+//#include <SDL_mixer.h>
 
 #include "config.h"
 #include "doomtype.h"
@@ -124,7 +124,7 @@ static file_metadata_t file_metadata;
 static unsigned int current_track_pos;
 
 // Currently playing music track.
-static Mix_Music *current_track_music = NULL;
+static void *current_track_music = NULL;
 
 // If true, the currently playing track is being played on loop.
 static boolean current_track_loop;
@@ -495,7 +495,7 @@ static char *GetFullPath(char *base_filename, char *path)
         return strdup(path);
     }
 
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
     // d:\path\...
     if (isalpha(path[0]) && path[1] == ':' && path[2] == DIR_SEPARATOR)
     {
@@ -850,26 +850,27 @@ static void RemoveTimidityConfig(void)
 
 static void I_SDL_ShutdownMusic(void)
 {
-    if (music_initialized)
-    {
-        Mix_HaltMusic();
-        music_initialized = false;
-
-        if (sdl_was_initialized)
-        {
-            Mix_CloseAudio();
-            SDL_QuitSubSystem(SDL_INIT_AUDIO);
-            sdl_was_initialized = false;
-        }
-    }
+//    if (music_initialized)
+//    {
+//        Mix_HaltMusic();
+//        music_initialized = false;
+//
+//        if (sdl_was_initialized)
+//        {
+//            Mix_CloseAudio();
+//            SDL_QuitSubSystem(SDL_INIT_AUDIO);
+//            sdl_was_initialized = false;
+//        }
+//    }
 }
 
 static boolean SDLIsInitialized(void)
 {
-    int freq, channels;
-    Uint16 format;
-
-    return Mix_QuerySpec(&freq, &format, &channels) != 0;
+//    int freq, channels;
+//    Uint16 format;
+//
+//    return Mix_QuerySpec(&freq, &format, &channels) != 0;
+  return true;
 }
 
 // Callback function that is invoked to track current track position.
@@ -882,92 +883,92 @@ void TrackPositionCallback(int chan, void *stream, int len, void *udata)
 // Initialize music subsystem
 static boolean I_SDL_InitMusic(void)
 {
-    int i;
-
-    // SDL_mixer prior to v1.2.11 has a bug that causes crashes
-    // with MIDI playback.  Print a warning message if we are
-    // using an old version.
-
-#ifdef __MACOSX__
-    {
-        const SDL_version *v = Mix_Linked_Version();
-
-        if (SDL_VERSIONNUM(v->major, v->minor, v->patch)
-          < SDL_VERSIONNUM(1, 2, 11))
-        {
-            printf("\n"
-               "                   *** WARNING ***\n"
-               "      You are using an old version of SDL_mixer.\n"
-               "      Music playback on this version may cause crashes\n"
-               "      under OS X and is disabled by default.\n"
-               "\n");
-        }
-    }
-#endif
-
-    //!
-    // @arg <output filename>
-    //
-    // Read all MIDI files from loaded WAD files, dump an example substitution
-    // music config file to the specified filename and quit.
-    //
-
-    i = M_CheckParmWithArgs("-dumpsubstconfig", 1);
-
-    if (i > 0)
-    {
-        DumpSubstituteConfig(myargv[i + 1]);
-    }
-
-    // If SDL_mixer is not initialized, we have to initialize it
-    // and have the responsibility to shut it down later on.
-
-    if (SDLIsInitialized())
-    {
-        music_initialized = true;
-    }
-    else
-    {
-        if (SDL_Init(SDL_INIT_AUDIO) < 0)
-        {
-            fprintf(stderr, "Unable to set up sound.\n");
-        }
-        else if (Mix_OpenAudio(snd_samplerate, AUDIO_S16SYS, 2, 1024) < 0)
-        {
-            fprintf(stderr, "Error initializing SDL_mixer: %s\n",
-                    Mix_GetError());
-            SDL_QuitSubSystem(SDL_INIT_AUDIO);
-        }
-        else
-        {
-            SDL_PauseAudio(0);
-
-            sdl_was_initialized = true;
-            music_initialized = true;
-        }
-    }
-
-    // Once initialization is complete, the temporary Timidity config
-    // file can be removed.
-
-    RemoveTimidityConfig();
-
-    // If snd_musiccmd is set, we need to call Mix_SetMusicCMD to
-    // configure an external music playback program.
-
-    if (strlen(snd_musiccmd) > 0)
-    {
-        Mix_SetMusicCMD(snd_musiccmd);
-    }
-
-    // Register an effect function to track the music position.
-    Mix_RegisterEffect(MIX_CHANNEL_POST, TrackPositionCallback, NULL, NULL);
-
-    // If we're in GENMIDI mode, try to load sound packs.
-    if (snd_musicdevice == SNDDEVICE_GENMIDI)
-    {
-        LoadSubstituteConfigs();
-    }
+//    int i;
+//
+//    // SDL_mixer prior to v1.2.11 has a bug that causes crashes
+//    // with MIDI playback.  Print a warning message if we are
+//    // using an old version.
+//
+//#ifdef __MACOSX__
+//    {
+//        const SDL_version *v = Mix_Linked_Version();
+//
+//        if (SDL_VERSIONNUM(v->major, v->minor, v->patch)
+//          < SDL_VERSIONNUM(1, 2, 11))
+//        {
+//            printf("\n"
+//               "                   *** WARNING ***\n"
+//               "      You are using an old version of SDL_mixer.\n"
+//               "      Music playback on this version may cause crashes\n"
+//               "      under OS X and is disabled by default.\n"
+//               "\n");
+//        }
+//    }
+//#endif
+//
+//    //!
+//    // @arg <output filename>
+//    //
+//    // Read all MIDI files from loaded WAD files, dump an example substitution
+//    // music config file to the specified filename and quit.
+//    //
+//
+//    i = M_CheckParmWithArgs("-dumpsubstconfig", 1);
+//
+//    if (i > 0)
+//    {
+//        DumpSubstituteConfig(myargv[i + 1]);
+//    }
+//
+//    // If SDL_mixer is not initialized, we have to initialize it
+//    // and have the responsibility to shut it down later on.
+//
+//    if (SDLIsInitialized())
+//    {
+//        music_initialized = true;
+//    }
+//    else
+//    {
+//        if (SDL_Init(SDL_INIT_AUDIO) < 0)
+//        {
+//            fprintf(stderr, "Unable to set up sound.\n");
+//        }
+//        else if (Mix_OpenAudio(snd_samplerate, AUDIO_S16SYS, 2, 1024) < 0)
+//        {
+//            fprintf(stderr, "Error initializing SDL_mixer: %s\n",
+//                    Mix_GetError());
+//            SDL_QuitSubSystem(SDL_INIT_AUDIO);
+//        }
+//        else
+//        {
+//            SDL_PauseAudio(0);
+//
+//            sdl_was_initialized = true;
+//            music_initialized = true;
+//        }
+//    }
+//
+//    // Once initialization is complete, the temporary Timidity config
+//    // file can be removed.
+//
+//    RemoveTimidityConfig();
+//
+//    // If snd_musiccmd is set, we need to call Mix_SetMusicCMD to
+//    // configure an external music playback program.
+//
+//    if (strlen(snd_musiccmd) > 0)
+//    {
+//        Mix_SetMusicCMD(snd_musiccmd);
+//    }
+//
+//    // Register an effect function to track the music position.
+//    Mix_RegisterEffect(MIX_CHANNEL_POST, TrackPositionCallback, NULL, NULL);
+//
+//    // If we're in GENMIDI mode, try to load sound packs.
+//    if (snd_musicdevice == SNDDEVICE_GENMIDI)
+//    {
+//        LoadSubstituteConfigs();
+//    }
 
     return music_initialized;
 }
@@ -979,18 +980,18 @@ static boolean I_SDL_InitMusic(void)
 
 static void UpdateMusicVolume(void)
 {
-    int vol;
-
-    if (musicpaused)
-    {
-        vol = 0;
-    }
-    else
-    {
-        vol = (current_music_volume * MIX_MAX_VOLUME) / 127;
-    }
-
-    Mix_VolumeMusic(vol);
+//    int vol;
+//
+//    if (musicpaused)
+//    {
+//        vol = 0;
+//    }
+//    else
+//    {
+//        vol = (current_music_volume * MIX_MAX_VOLUME) / 127;
+//    }
+//
+//    Mix_VolumeMusic(vol);
 }
 
 // Set music volume (0 - 127)
@@ -1007,94 +1008,94 @@ static void I_SDL_SetMusicVolume(int volume)
 
 static void I_SDL_PlaySong(void *handle, boolean looping)
 {
-    int loops;
-
-    if (!music_initialized)
-    {
-        return;
-    }
-
-    if (handle == NULL)
-    {
-        return;
-    }
-
-    current_track_music = (Mix_Music *) handle;
-    current_track_loop = looping;
-
-    if (looping)
-    {
-        loops = -1;
-    }
-    else
-    {
-        loops = 1;
-    }
-
-    // Don't loop when playing substitute music, as we do it
-    // ourselves instead.
-    if (playing_substitute && file_metadata.valid)
-    {
-        loops = 1;
-        SDL_LockAudio();
-        current_track_pos = 0;  // start of track
-        SDL_UnlockAudio();
-    }
-
-    Mix_PlayMusic(current_track_music, loops);
+//    int loops;
+//
+//    if (!music_initialized)
+//    {
+//        return;
+//    }
+//
+//    if (handle == NULL)
+//    {
+//        return;
+//    }
+//
+//    current_track_music = (Mix_Music *) handle;
+//    current_track_loop = looping;
+//
+//    if (looping)
+//    {
+//        loops = -1;
+//    }
+//    else
+//    {
+//        loops = 1;
+//    }
+//
+//    // Don't loop when playing substitute music, as we do it
+//    // ourselves instead.
+//    if (playing_substitute && file_metadata.valid)
+//    {
+//        loops = 1;
+//        SDL_LockAudio();
+//        current_track_pos = 0;  // start of track
+//        SDL_UnlockAudio();
+//    }
+//
+//    Mix_PlayMusic(current_track_music, loops);
 }
 
 static void I_SDL_PauseSong(void)
 {
-    if (!music_initialized)
-    {
-        return;
-    }
-
-    musicpaused = true;
-
-    UpdateMusicVolume();
+//    if (!music_initialized)
+//    {
+//        return;
+//    }
+//
+//    musicpaused = true;
+//
+//    UpdateMusicVolume();
 }
 
 static void I_SDL_ResumeSong(void)
 {
-    if (!music_initialized)
-    {
-        return;
-    }
-
-    musicpaused = false;
-
-    UpdateMusicVolume();
+//    if (!music_initialized)
+//    {
+//        return;
+//    }
+//
+//    musicpaused = false;
+//
+//    UpdateMusicVolume();
 }
 
 static void I_SDL_StopSong(void)
 {
-    if (!music_initialized)
-    {
-        return;
-    }
-
-    Mix_HaltMusic();
-    playing_substitute = false;
-    current_track_music = NULL;
+//    if (!music_initialized)
+//    {
+//        return;
+//    }
+//
+//    Mix_HaltMusic();
+//    playing_substitute = false;
+//    current_track_music = NULL;
 }
 
 static void I_SDL_UnRegisterSong(void *handle)
 {
-    Mix_Music *music = (Mix_Music *) handle;
-
-    if (!music_initialized)
-    {
-        return;
-    }
-
-    if (handle == NULL)
-    {
-        return;
-    }
-
-    Mix_FreeMusic(music);
+//    Mix_Music *music = (Mix_Music *) handle;
+//
+//    if (!music_initialized)
+//    {
+//        return;
+//    }
+//
+//    if (handle == NULL)
+//    {
+//        return;
+//    }
+//
+//    Mix_FreeMusic(music);
 }
 
 // Determine whether memory block is a .mid file 
@@ -1132,82 +1133,82 @@ static boolean ConvertMus(byte *musdata, int len, char *filename)
 
 static void *I_SDL_RegisterSong(void *data, int len)
 {
-    char *filename;
-    Mix_Music *music;
-
-    if (!music_initialized)
-    {
-        return NULL;
-    }
-
-    playing_substitute = false;
-
-    // See if we're substituting this MUS for a high-quality replacement.
-    filename = GetSubstituteMusicFile(data, len);
-
-    if (filename != NULL)
-    {
-        music = Mix_LoadMUS(filename);
-
-        if (music == NULL)
-        {
-            // Fall through and play MIDI normally, but print an error
-            // message.
-            fprintf(stderr, "Failed to load substitute music file: %s: %s\n",
-                    filename, Mix_GetError());
-        }
-        else
-        {
-            // Read loop point metadata from the file so that we know where
-            // to loop the music.
-            playing_substitute = true;
-            ReadLoopPoints(filename, &file_metadata);
-            return music;
-        }
-    }
-
-    // MUS files begin with "MUS"
-    // Reject anything which doesnt have this signature
-
-    filename = M_TempFile("doom.mid");
-
-    if (IsMid(data, len) && len < MAXMIDLENGTH)
-    {
-        M_WriteFile(filename, data, len);
-    }
-    else
-    {
-	// Assume a MUS file and try to convert
-
-        ConvertMus(data, len, filename);
-    }
-
-    // Load the MIDI. In an ideal world we'd be using Mix_LoadMUS_RW()
-    // by now, but Mix_SetMusicCMD() only works with Mix_LoadMUS(), so
-    // we have to generate a temporary file.
-
-    music = Mix_LoadMUS(filename);
-
-    if (music == NULL)
-    {
-        // Failed to load
-
-        fprintf(stderr, "Error loading midi: %s\n", Mix_GetError());
-    }
-
-    // Remove the temporary MIDI file; however, when using an external
-    // MIDI program we can't delete the file. Otherwise, the program
-    // won't find the file to play. This means we leave a mess on
-    // disk :(
-
-    if (strlen(snd_musiccmd) == 0)
-    {
-        remove(filename);
-    }
-
-    free(filename);
-
-    return music;
+//    char *filename;
+//    Mix_Music *music;
+//
+//    if (!music_initialized)
+//    {
+//        return NULL;
+//    }
+//
+//    playing_substitute = false;
+//
+//    // See if we're substituting this MUS for a high-quality replacement.
+//    filename = GetSubstituteMusicFile(data, len);
+//
+//    if (filename != NULL)
+//    {
+//        music = Mix_LoadMUS(filename);
+//
+//        if (music == NULL)
+//        {
+//            // Fall through and play MIDI normally, but print an error
+//            // message.
+//            fprintf(stderr, "Failed to load substitute music file: %s: %s\n",
+//                    filename, Mix_GetError());
+//        }
+//        else
+//        {
+//            // Read loop point metadata from the file so that we know where
+//            // to loop the music.
+//            playing_substitute = true;
+//            ReadLoopPoints(filename, &file_metadata);
+//            return music;
+//        }
+//    }
+//
+//    // MUS files begin with "MUS"
+//    // Reject anything which doesnt have this signature
+//
+//    filename = M_TempFile("doom.mid");
+//
+//    if (IsMid(data, len) && len < MAXMIDLENGTH)
+//    {
+//        M_WriteFile(filename, data, len);
+//    }
+//    else
+//    {
+//	// Assume a MUS file and try to convert
+//
+//        ConvertMus(data, len, filename);
+//    }
+//
+//    // Load the MIDI. In an ideal world we'd be using Mix_LoadMUS_RW()
+//    // by now, but Mix_SetMusicCMD() only works with Mix_LoadMUS(), so
+//    // we have to generate a temporary file.
+//
+//    music = Mix_LoadMUS(filename);
+//
+//    if (music == NULL)
+//    {
+//        // Failed to load
+//
+//        fprintf(stderr, "Error loading midi: %s\n", Mix_GetError());
+//    }
+//
+//    // Remove the temporary MIDI file; however, when using an external
+//    // MIDI program we can't delete the file. Otherwise, the program
+//    // won't find the file to play. This means we leave a mess on
+//    // disk :(
+//
+//    if (strlen(snd_musiccmd) == 0)
+//    {
+//        remove(filename);
+//    }
+//
+//    free(filename);
+//
+    return NULL;
 }
 
 // Is the song playing?

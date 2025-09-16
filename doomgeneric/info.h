@@ -1153,7 +1153,7 @@ typedef struct
     int misc2;
 } state_t;
 
-extern state_t	states[NUMSTATES];
+extern const state_t	states[NUMSTATES];
 extern char *sprnames[];
 
 typedef enum {

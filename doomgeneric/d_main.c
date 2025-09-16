@@ -1298,7 +1298,7 @@ void D_DoomMain (void)
     
     // find which dir to use for config files
 
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
 
     //!
     // @platform windows
@@ -1546,7 +1546,7 @@ void D_DoomMain (void)
     // we've finished loading Dehacked patches.
     D_SetGameDescription();
 
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
     // In -cdrom mode, we write savegames to c:\doomdata as well as configs.
     if (M_ParmExists("-cdrom"))
     {

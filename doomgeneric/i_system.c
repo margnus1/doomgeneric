@@ -23,9 +23,8 @@
 
 #include <stdarg.h>
 
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
+#ifdef __IAR_SYSTEMS_ICC__
+
 #else
 #include <unistd.h>
 #endif
@@ -209,7 +208,7 @@ void I_PrintStartupBanner(char *gamedescription)
 
 boolean I_ConsoleStdout(void)
 {
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
     // SDL "helpfully" always redirects stdout to a file.
     return 0;
 #else
@@ -264,7 +263,7 @@ void I_Quit (void)
 #endif
 }
 
-#if !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__)
+#if !defined(__IAR_SYSTEMS_ICC__) && !defined(__MACOSX__) && !defined(__DJGPP__)
 #define ZENITY_BINARY "/usr/bin/zenity"
 
 // returns non-zero if zenity is available
@@ -347,7 +346,7 @@ static int ZenityErrorBox(char *message)
     return result;
 }
 
-#endif /* !defined(_WIN32) && !defined(__MACOSX__) && !defined(__DJGPP__) */
+#endif /* !defined(__IAR_SYSTEMS_ICC__) && !defined(__MACOSX__) && !defined(__DJGPP__) */
 
 
 //
@@ -409,15 +408,9 @@ void I_Error (char *error, ...)
     // game was not run from the console (and the user will
     // therefore be unable to otherwise see the message).
     if (exit_gui_popup && !I_ConsoleStdout())
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
     {
-        wchar_t wmsgbuf[512];
-
-        MultiByteToWideChar(CP_ACP, 0,
-                            msgbuf, strlen(msgbuf) + 1,
-                            wmsgbuf, sizeof(wmsgbuf));
-
-        MessageBoxW(NULL, wmsgbuf, L"", MB_OK);
+ 
     }
 #elif defined(__MACOSX__)
     {

@@ -25,10 +25,10 @@
 // Outside Windows, we use strings.h for str[n]casecmp.
 
 
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
 
-#define strcasecmp _stricmp
-#define strncasecmp _strnicmp
+//#define strcasecmp _stricmp
+//#define strncasecmp _strnicmp
 
 #else
 
@@ -83,7 +83,7 @@ typedef uint8_t byte;
 
 #include <limits.h>
 
-#if defined(_WIN32) || defined(__DJGPP__)
+#if defined(__IAR_SYSTEMS_ICC__) || defined(__DJGPP__)
 
 #define DIR_SEPARATOR '\\'
 #define DIR_SEPARATOR_S "\\"

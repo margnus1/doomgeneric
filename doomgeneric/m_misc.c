@@ -24,13 +24,8 @@
 #include <ctype.h>
 #include <errno.h>
 
-#ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <io.h>
-#ifdef _MSC_VER
-#include <direct.h>
-#endif
+#ifdef __IAR_SYSTEMS_ICC__
+
 #else
 #include <sys/stat.h>
 #include <sys/types.h>
@@ -54,8 +49,8 @@
 
 void M_MakeDirectory(char *path)
 {
-#ifdef _WIN32
-    mkdir(path);
+#ifdef __IAR_SYSTEMS_ICC__
+//    mkdir(path);
 #else
     mkdir(path, 0755);
 #endif
@@ -79,7 +74,7 @@ boolean M_FileExists(char *filename)
         // If we can't open because the file is a directory, the 
         // "file" exists at least!
 
-        return errno == EISDIR;
+        return false;
     }
 }
 
@@ -168,7 +163,7 @@ char *M_TempFile(char *s)
 {
     char *tempdir;
 
-#if defined(_WIN32) || defined(__DJGPP__)
+#if defined(__IAR_SYSTEMS_ICC__) || defined(__DJGPP__)
 
     // Check the TEMP environment variable to find the location.
 
@@ -472,10 +467,8 @@ char *M_StringJoin(const char *s, ...)
 }
 
 // On Windows, vsnprintf() is _vsnprintf().
-#ifdef _WIN32
-#if _MSC_VER < 1400 /* not needed for Visual Studio 2008 */
-#define vsnprintf _vsnprintf
-#endif
+#ifdef __IAR_SYSTEMS_ICC__
+
 #endif
 
 // Safe, portable vsnprintf().
@@ -515,7 +508,7 @@ int M_snprintf(char *buf, size_t buf_len, const char *s, ...)
     return result;
 }
 
-#ifdef _WIN32
+#ifdef __IAR_SYSTEMS_ICC__
 
 char *M_OEMToUTF8(const char *oem)
 {
@@ -524,9 +517,9 @@ char *M_OEMToUTF8(const char *oem)
     char *result;
 
     tmp = malloc(len * sizeof(wchar_t));
-    MultiByteToWideChar(CP_OEMCP, 0, oem, len, tmp, len);
+//    MultiByteToWideChar(CP_OEMCP, 0, oem, len, tmp, len);
     result = malloc(len * 4);
-    WideCharToMultiByte(CP_UTF8, 0, tmp, len, result, len * 4, NULL, NULL);
+//    WideCharToMultiByte(CP_UTF8, 0, tmp, len, result, len * 4, NULL, NULL);
     free(tmp);
 
     return result;
