@@ -20,11 +20,6 @@ add_executable(doomgeneric
 if (DOOMPORT STREQUAL xlib)
   target_link_libraries(doomgeneric X11)
   target_sources(doomgeneric PRIVATE doomgeneric_xlib.c)
-  # These seem to not be needed?
-  target_compile_definitions(doomgeneric PRIVATE
-    NORMALUNIX LINUX SNDSERV _DEFAULT_SOURCE
-    # USEASM
-  )
 elseif(DOOMPORT STREQUAL sdl)
   find_package(SDL2 REQUIRED)
   target_link_libraries(doomgeneric ${SDL2_LIBRARIES})
