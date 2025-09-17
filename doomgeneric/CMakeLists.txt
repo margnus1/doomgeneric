@@ -18,6 +18,12 @@ add_executable(doomgeneric
   s_sound.c tables.c v_video.c wi_stuff.c w_checksum.c w_file.c w_main.c
   w_wad.c z_zone.c w_file_stdc.c i_input.c i_video.c doomgeneric.c)
 
+set(USE_POSIX_MMAP OFF CACHE BOOL "Use MMAP")
+if(USE_POSIX_MMAP)
+  target_compile_definitions(doomgeneric PUBLIC HAVE_MMAP=1)
+  target_sources(doomgeneric PRIVATE w_file_posix.c)
+endif()
+
 if (DOOMPORT STREQUAL xlib)
   target_link_libraries(doomgeneric X11)
   target_sources(doomgeneric PRIVATE doomgeneric_xlib.c)
