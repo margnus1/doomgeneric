@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 project(DoomGeneric LANGUAGES C)
+set(CMAKE_C_STANDARD 11)
 
 set(DOOMPORT iar CACHE STRING "Select which backend to use")
 set_property(CACHE DOOMPORT PROPERTY STRINGS xlib sdl win iar)
